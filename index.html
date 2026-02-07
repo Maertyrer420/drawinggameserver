@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scribble & Rate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="/assets/index-BXHxHS4T.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BEOIzZCm.css">
+</head>
+
+<body>
+  <div id="app">
+    <!-- Global Volume Control -->
+    <div class="global-controls">
+      <button class="help-icon-btn" id="help-btn" title="Help">❓</button>
+      <div class="global-volume" id="global-volume">
+        <button class="volume-icon-btn" id="volume-icon-btn" title="Volume">🔊</button>
+        <div class="volume-slider-popup" id="volume-slider-popup">
+          <input type="range" id="volume-slider" min="0" max="100" value="30" class="volume-slider">
+          <button class="volume-mute-btn" id="volume-mute-btn">Mute</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div class="help-modal-overlay" id="help-modal" style="display:none;">
+      <div class="help-modal">
+        <button class="help-close-btn" id="help-close-btn">✕</button>
+        <div class="help-tabs">
+          <button class="help-tab active" data-lang="en">🇬🇧 English</button>
+          <button class="help-tab" data-lang="de">🇩🇪 Deutsch</button>
+        </div>
+
+        <div class="help-content" id="help-en">
+          <h2>🎨 How to Play</h2>
+          <div class="help-steps">
+            <div class="help-step">
+              <span class="help-step-num">1</span>
+              <div><strong>Answer</strong><br>You receive a random question and write a short answer. This answer will
+                become the foundation of the round.</div>
+            </div>
+            <div class="help-step">
+              <span class="help-step-num">2</span>
+              <div><strong>Create a Scene</strong><br>You receive another player's answer and write a creative scene
+                description around it — a short sentence that describes something to draw.</div>
+            </div>
+            <div class="help-step">
+              <span class="help-step-num">3</span>
+              <div><strong>Draw</strong><br>You receive a scene description from another player and draw it using the
+                canvas tools. Be creative!</div>
+            </div>
+            <div class="help-step">
+              <span class="help-step-num">4</span>
+              <div><strong>Rate</strong><br>View all the drawings and rate them. You can rate both the scene creativity
+                and the drawing quality — but you can't rate your own contributions!</div>
+            </div>
+            <div class="help-step">
+              <span class="help-step-num">5</span>
+              <div><strong>Results</strong><br>See the leaderboard and all the hilarious drawings with their original
+                prompts. Points are awarded for high ratings!</div>
+            </div>
+          </div>
+          <p class="help-tip">💡 <strong>Tip:</strong> You need at least 3 players to start a game. The more players,
+            the funnier it gets!</p>
+        </div>
+
+        <div class="help-content" id="help-de" style="display:none;">
+          <h2>🎨 So wird gespielt</h2>
+          <div class="help-steps">
+            <div class="help-step">
+              <span class="help-step-num">1</span>
+              <div><strong>Antworten</strong><br>Du bekommst eine zufällige Frage und schreibst eine kurze Antwort.
+                Diese Antwort wird die Grundlage der Runde.</div>
+            </div>
+            <div class="help-step">
+              <span class="help-step-num">2</span>
+              <div><strong>Szene erstellen</strong><br>Du erhältst die Antwort eines anderen Spielers und schreibst eine
+                kreative Szenenbeschreibung dazu — ein kurzer Satz, der beschreibt, was gezeichnet werden soll.</div>
+            </div>
+            <div class="help-step">
+              <span class="help-step-num">3</span>
+              <div><strong>Zeichnen</strong><br>Du erhältst eine Szenenbeschreibung und zeichnest sie mit den
+                verfügbaren Werkzeugen. Sei kreativ!</div>
+            </div>
+            <div class="help-step">
+              <span class="help-step-num">4</span>
+              <div><strong>Bewerten</strong><br>Schau dir alle Zeichnungen an und bewerte sie. Du kannst
+                Szenen-Kreativität und Zeichenqualität bewerten — aber nicht deine eigenen Beiträge!</div>
+            </div>
+            <div class="help-step">
+              <span class="help-step-num">5</span>
+              <div><strong>Ergebnisse</strong><br>Sieh dir die Bestenliste und alle lustigen Zeichnungen mit ihren
+                originalen Beschreibungen an. Punkte gibt es für hohe Bewertungen!</div>
+            </div>
+          </div>
+          <p class="help-tip">💡 <strong>Tipp:</strong> Ihr braucht mindestens 3 Spieler um ein Spiel zu starten. Je
+            mehr Spieler, desto lustiger wird es!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Home Page -->
+    <div id="home-page" class="page active">
+      <div class="hero">
+        <h1 class="logo" id="app-title">🎨 Scribble & Rate</h1>
+        <p class="tagline" id="app-tagline">Answer. Create. Draw. Rate.</p>
+
+        <div class="name-input-group">
+          <input type="text" id="player-name" placeholder="Enter your name" maxlength="20">
+        </div>
+
+        <div class="button-group">
+          <button id="create-lobby-btn" class="btn btn-primary">Create Lobby</button>
+          <div class="divider" id="divider-text">or</div>
+          <div class="join-group">
+            <input type="text" id="lobby-code" placeholder="Enter code" maxlength="6">
+            <button id="join-lobby-btn" class="btn btn-secondary">Join</button>
+          </div>
+        </div>
+
+        <p id="error-message" class="error"></p>
+      </div>
+    </div>
+
+    <!-- Lobby Page -->
+    <div id="lobby-page" class="page">
+      <div class="lobby-container">
+        <div class="lobby-header">
+          <h2><span id="lobby-label">Lobby</span> <span id="display-code" class="code"></span></h2>
+          <button id="copy-code-btn" class="btn btn-small">📋 Copy</button>
+        </div>
+
+        <div class="players-list" id="players-list"></div>
+
+        <div id="host-settings" class="settings-panel hidden">
+          <h3 id="settings-title">Game Settings</h3>
+          <div class="setting">
+            <label id="label-language">Language</label>
+            <div class="setting-control">
+              <select id="lang-select" class="lang-select">
+                <option value="en">English</option>
+                <option value="de">Deutsch</option>
+              </select>
+            </div>
+          </div>
+          <div class="setting">
+            <label id="label-answerTime">Answer Time</label>
+            <div class="setting-control">
+              <button class="btn-adjust" data-setting="answerTime" data-delta="-15">-</button>
+              <span id="setting-answerTime">30</span>s
+              <button class="btn-adjust" data-setting="answerTime" data-delta="15">+</button>
+            </div>
+          </div>
+          <div class="setting">
+            <label id="label-sceneTime">Scene Time</label>
+            <div class="setting-control">
+              <button class="btn-adjust" data-setting="sceneTime" data-delta="-15">-</button>
+              <span id="setting-sceneTime">30</span>s
+              <button class="btn-adjust" data-setting="sceneTime" data-delta="15">+</button>
+            </div>
+          </div>
+          <div class="setting">
+            <label id="label-drawingTime">Drawing Time</label>
+            <div class="setting-control">
+              <button class="btn-adjust" data-setting="drawingTime" data-delta="-15">-</button>
+              <span id="setting-drawingTime">120</span>s
+              <button class="btn-adjust" data-setting="drawingTime" data-delta="15">+</button>
+            </div>
+          </div>
+          <div class="setting">
+            <label id="label-rounds">Rounds</label>
+            <div class="setting-control">
+              <button class="btn-adjust" data-setting="rounds" data-delta="-1">-</button>
+              <span id="setting-rounds">3</span>
+              <button class="btn-adjust" data-setting="rounds" data-delta="1">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="custom-questions-section" id="custom-questions-section">
+          <h4 id="custom-q-title">📝 Custom Questions</h4>
+          <div class="custom-question-input-row">
+            <input type="text" id="custom-question-input" placeholder="Add your own question..." maxlength="150">
+            <button id="add-custom-q-btn" class="btn btn-small">+</button>
+          </div>
+          <div class="custom-question-list" id="custom-question-list"></div>
+        </div>
+
+        <button id="start-game-btn" class="btn btn-primary btn-large hidden">Start Game</button>
+        <p id="waiting-message" class="waiting">Waiting for host to start... (need at least 3 players)</p>
+      </div>
+    </div>
+
+    <!-- Answer Page (Phase 1) -->
+    <div id="answer-page" class="page">
+      <div class="prompt-container">
+        <div class="timer-display" id="answer-timer">30</div>
+        <div class="round-indicator"><span id="answer-round">1</span> / <span id="answer-total-rounds">3</span></div>
+        <h2 id="answer-title">Answer This Question</h2>
+        <div class="question-box" id="question-box">Loading question...</div>
+        <p class="instruction" id="answer-hint">Your answer should be a thing, person, animal, or object!</p>
+        <input type="text" id="answer-input" placeholder="e.g., A golden retriever..." maxlength="50">
+        <div class="progress-count"><span id="answer-done">0</span>/<span id="answer-total">0</span></div>
+        <button id="submit-answer-btn" class="btn btn-primary">Submit Answer</button>
+      </div>
+    </div>
+
+    <!-- Scene Page (Phase 2) -->
+    <div id="scene-page" class="page">
+      <div class="prompt-container">
+        <div class="timer-display" id="scene-timer">30</div>
+        <div class="round-indicator"><span id="scene-round">1</span> / <span id="scene-total-rounds">3</span></div>
+        <h2 id="scene-title">Create a Scene</h2>
+        <p class="instruction"><span id="scene-someone">Someone answered:</span> <span id="scene-word"
+            class="highlight-word"></span></p>
+        <p class="instruction" id="scene-hint-text">Write a fun scene or scenario featuring this word!</p>
+        <textarea id="scene-input" placeholder="e.g., A golden retriever surfing on a giant pizza..."
+          maxlength="150"></textarea>
+        <div class="char-count"><span id="scene-char-count">0</span>/150</div>
+        <div class="progress-count"><span id="scene-done">0</span>/<span id="scene-total">0</span></div>
+        <button id="submit-scene-btn" class="btn btn-primary">Submit Scene</button>
+      </div>
+    </div>
+
+    <!-- Drawing Page (Phase 3) -->
+    <div id="drawing-page" class="page">
+      <div class="drawing-container">
+        <div class="drawing-header">
+          <div class="timer-display" id="drawing-timer">120</div>
+          <div class="prompt-display"><span id="draw-label">Draw:</span> <span id="assigned-prompt"></span></div>
+        </div>
+
+        <canvas id="drawing-canvas" width="800" height="500"></canvas>
+
+        <div class="canvas-tools">
+          <div class="color-palette" id="color-palette">
+            <div class="color-btn active" data-color="#000000" style="background:#000000"></div>
+            <div class="color-btn" data-color="#ffffff" style="background:#ffffff"></div>
+            <div class="color-btn" data-color="#ff4444" style="background:#ff4444"></div>
+            <div class="color-btn" data-color="#ff9944" style="background:#ff9944"></div>
+            <div class="color-btn" data-color="#ffdd44" style="background:#ffdd44"></div>
+            <div class="color-btn" data-color="#44dd44" style="background:#44dd44"></div>
+            <div class="color-btn" data-color="#4488ff" style="background:#4488ff"></div>
+            <div class="color-btn" data-color="#9944ff" style="background:#9944ff"></div>
+            <div class="color-btn" data-color="#ff44aa" style="background:#ff44aa"></div>
+            <div class="color-btn" data-color="#885522" style="background:#885522"></div>
+            <input type="color" id="custom-color-picker" class="custom-color-picker" value="#000000"
+              title="Custom color">
+          </div>
+
+          <div class="brush-sizes">
+            <button class="brush-btn" data-size="4">●</button>
+            <button class="brush-btn active" data-size="8">●</button>
+            <button class="brush-btn" data-size="16">●</button>
+          </div>
+
+          <div class="tool-buttons">
+            <button id="pen-btn" class="tool-btn active" title="Pen">✏️</button>
+            <button id="fill-btn" class="tool-btn" title="Fill"><svg width="20" height="20" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M2 22l1-1h3l9-9" />
+                <path d="M3 21L15 9l-3-3L0 18" />
+                <path d="M15 9l3-3-3-3-3 3" />
+                <path d="M19 13c0 3 2 5 2 5s2-2 2-5a2 2 0 0 0-4 0z" fill="currentColor" />
+              </svg></button>
+            <button id="rect-btn" class="tool-btn" title="Rectangle">▭</button>
+            <button id="circle-btn" class="tool-btn" title="Circle">◯</button>
+            <button id="line-btn" class="tool-btn" title="Line">╱</button>
+            <button id="eraser-btn" class="tool-btn" title="Eraser">🧽</button>
+            <button id="undo-btn" class="tool-btn" title="Undo">↩️</button>
+            <button id="clear-btn" class="tool-btn" title="Clear">🗑️</button>
+          </div>
+        </div>
+
+        <div class="drawing-footer">
+          <div class="progress-count"><span id="draw-done">0</span>/<span id="draw-total">0</span></div>
+          <button id="submit-drawing-btn" class="btn btn-primary">Submit Drawing</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rating Page -->
+    <div id="rating-page" class="page">
+      <div class="rating-container">
+        <div class="rating-progress-bar">
+          <span id="rating-index">1</span> / <span id="rating-total">1</span>
+        </div>
+
+        <!-- Own content banner -->
+        <div id="own-content-banner" class="own-content-banner" style="display:none;">
+          <span>✨</span> <span id="own-content-text">This is your creation!</span>
+        </div>
+
+        <div class="rating-preview">
+          <div class="chain-info">
+            <div class="chain-step"><span class="chain-label" id="chain-label-question">Question:</span> <span
+                id="rating-question" class="chain-value"></span></div>
+            <div class="chain-step"><span class="chain-label" id="chain-label-answer">Answer:</span> <span
+                id="rating-answer" class="chain-value highlight-word"></span></div>
+            <div class="chain-step"><span class="chain-label" id="chain-label-scene">Scene:</span> <span
+                id="rating-scene" class="chain-value"></span></div>
+          </div>
+          <img id="rating-drawing" class="drawing-preview" src="" alt="Drawing" style="display:none;">
+          <canvas id="replay-canvas" width="800" height="500" class="drawing-preview"></canvas>
+        </div>
+
+        <div id="rating-controls" class="rating-controls">
+          <div class="rating-section">
+            <h3 id="scene-quality-title">Scene Quality</h3>
+            <p class="rating-hint" id="scene-quality-hint">Was the scene creative and fun?</p>
+            <div class="star-rating" id="scene-rating" data-rating="0">
+              <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star"
+                data-value="3">★</span><span class="star" data-value="4">★</span><span class="star"
+                data-value="5">★</span><span class="star" data-value="6">★</span><span class="star"
+                data-value="7">★</span><span class="star" data-value="8">★</span><span class="star"
+                data-value="9">★</span><span class="star" data-value="10">★</span>
+            </div>
+            <span class="rating-value" id="scene-rating-value">0</span>/10
+          </div>
+
+          <div class="rating-section">
+            <h3 id="drawing-quality-title">Drawing Quality</h3>
+            <p class="rating-hint" id="drawing-quality-hint">How well did they draw the scene?</p>
+            <div class="star-rating" id="drawing-rating" data-rating="0">
+              <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star"
+                data-value="3">★</span><span class="star" data-value="4">★</span><span class="star"
+                data-value="5">★</span><span class="star" data-value="6">★</span><span class="star"
+                data-value="7">★</span><span class="star" data-value="8">★</span><span class="star"
+                data-value="9">★</span><span class="star" data-value="10">★</span>
+            </div>
+            <span class="rating-value" id="drawing-rating-value">0</span>/10
+          </div>
+        </div>
+
+        <div class="rating-buttons">
+          <button id="next-rating-btn" class="btn btn-primary" style="display:none;">Next ➜</button>
+          <button id="submit-rating-btn" class="btn btn-primary" disabled style="display:none;">Submit All
+            Ratings</button>
+        </div>
+
+        <!-- Waiting overlay -->
+        <div id="rating-waiting" class="rating-waiting" style="display:none;">
+          <div class="waiting-content">
+            <div class="waiting-spinner"></div>
+            <h3 id="waiting-text">Waiting for other players...</h3>
+            <div class="vote-progress">
+              <span><span id="votes-label">Voted:</span> <span id="vote-count">0</span> / <span
+                  id="vote-total">0</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Page -->
+    <div id="results-page" class="page">
+      <div class="results-container">
+        <h2 id="results-title">🏆 Results</h2>
+
+        <div class="leaderboard" id="leaderboard"></div>
+
+        <h3 id="reveals-title">The Reveals</h3>
+        <div class="reveals-gallery" id="reveals-gallery"></div>
+
+        <div class="results-buttons">
+          <button id="play-again-btn" class="btn btn-primary hidden">Play Again</button>
+          <button id="download-all-btn" class="btn btn-secondary">Download All Images</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+
+</html>
